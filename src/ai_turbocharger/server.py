@@ -1,17 +1,25 @@
 """Model Context Protocol server entry point."""
 from __future__ import annotations
 
-import json
 from mcp.server.fastmcp import FastMCP
 
-from .core import audit_prompt, brainstorm, compare_modes, compress_prompt, estimate_tokens
+from .core import (
+    audit_prompt,
+    brainstorm,
+    compare_modes,
+    compress_prompt,
+    estimate_tokens,
+)
+from .effort import get_effort_profile
 
 mcp = FastMCP(
     "AI Turbocharger",
     instructions=(
-        "You provide prompt compression and project brainstorming tools. "
-        "Ask clarifying questions when requirements are ambiguous. "
-        "Compression is heuristic: preserve critical requirements and tell users to review outputs."
+        "AI Turbocharger provides local prompt and planning utilities. "
+        "Use compression conservatively and preserve explicit requirements. "
+        "Prompt audits and token counts are heuristic estimates. "
+        "Effort profiles are guidance only and cannot change model-native settings. "
+        "Ask the user to review compressed output before relying on it."
     ),
 )
 
@@ -27,7 +35,7 @@ def compress_prompt_tool(prompt: str, mode: str = "automatic") -> dict[str, obje
         "original_tokens_estimate": result.original_tokens_estimate,
         "compressed_tokens_estimate": result.compressed_tokens_estimate,
         "estimated_savings_percent": result.estimated_savings_percent,
-        "note": "Token counts are rough estimates; review compressed text for lost nuance.",
+        "note": "Token counts are rough estimates. Review the result for lost nuance.",
     }
 
 
@@ -39,17 +47,34 @@ def brainstorm_project(idea: str) -> dict[str, object]:
 
 @mcp.tool()
 def estimate_prompt_tokens(prompt: str) -> dict[str, int]:
-    """Estimate prompt token count. This is not an exact model tokenizer."""
-    return {"characters": len(prompt), "words": len(prompt.split()), "estimated_tokens": estimate_tokens(prompt)}
+    """Estimate prompt size; this is not an exact model tokenizer."""
+    return {
+        "characters": len(prompt),
+        "words": len(prompt.split()),
+        "estimated_tokens": estimate_tokens(prompt),
+    }
 
 
 @mcp.tool()
 def compare_compression_modes(prompt: str) -> dict[str, object]:
-    """Compare Off, Ponytail, and Caveman output for a prompt."""
+    """Compare unchanged, conservative, and aggressive compression outputs."""
     return compare_modes(prompt)
 
 
+@mcp.tool()
+def audit_prompt_quality(prompt: str) -> dict[str, object]:
+    """Check a prompt for common missing ingredients using a heuristic checklist."""
+    return audit_prompt(prompt)
+
+
+@mcp.tool()
+def get_effort_guidance(level: str = "balanced") -> dict[str, str]:
+    """Return portable effort guidance; does not change model-native settings."""
+    return get_effort_profile(level)  # type: ignore[arg-type]
+
+
 def main() -> None:
+    """Run the MCP server over standard input and output."""
     mcp.run(transport="stdio")
 
 
