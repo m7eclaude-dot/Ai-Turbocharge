@@ -47,7 +47,7 @@ Restart or refresh the client. It should discover these tools:
 - `brainstorm_project`
 - `estimate_prompt_tokens`
 - `compare_compression_modes`
-- `set_reasoning_effort`
+- `audit_prompt_quality`\n- `set_reasoning_effort`
 
 ## Important compatibility note
 
