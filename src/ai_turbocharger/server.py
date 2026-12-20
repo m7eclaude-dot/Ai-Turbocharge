@@ -16,6 +16,8 @@ from .effort import get_effort_profile
 
 mcp = FastMCP(
     "AI Turbocharger",
+    host=os.getenv("HOST", "0.0.0.0"),
+    port=int(os.getenv("PORT", "8000")),
     instructions=(
         "AI Turbocharger provides prompt and planning utilities for ChatGPT. "
         "Use compression conservatively and preserve explicit requirements. "
@@ -77,8 +79,6 @@ def get_effort_guidance(level: str = "balanced") -> dict[str, str]:
 
 def main() -> None:
     """Run the remote Streamable HTTP server for ChatGPT."""
-    mcp.settings.host = os.getenv("HOST", "0.0.0.0")
-    mcp.settings.port = int(os.getenv("PORT", "8000"))
     mcp.run(transport="streamable-http")
 
 
