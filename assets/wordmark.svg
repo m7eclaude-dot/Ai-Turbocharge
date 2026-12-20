@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 144" role="img" aria-labelledby="title">
+  <title id="title">AI Turbocharger</title>
+  <rect x="4" y="4" width="136" height="136" rx="28" fill="#111111"/>
+  <g transform="translate(72 72)" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round">
+    <circle r="41"/>
+    <path d="M0-41v25M41 0H16M0 41V16M-41 0h25"/>
+  </g>
+  <path d="M72 31c-12 0-22 10-22 22 0 10 6 17 15 21l-9 22c-2 5 3 9 8 7l20-11c8-5 13-13 13-23 0-21-11-38-25-38Z" fill="#FFFFFF"/>
+  <circle cx="72" cy="72" r="7" fill="#111111"/>
+  <text x="170" y="91" fill="#111111" font-family="Inter, Arial, sans-serif" font-size="54" font-weight="750" letter-spacing="-2">AI TURBOCHARGER</text>
+</svg>
