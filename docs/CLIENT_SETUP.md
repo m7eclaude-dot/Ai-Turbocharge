@@ -1,56 +1,71 @@
-# Connect AI Turbocharger to ChatGPT
+# Connect AI Turbocharger to OpenCode
 
-AI Turbocharger is a remote MCP server. ChatGPT's web app connects to a reachable HTTPS MCP endpoint; it cannot connect directly to a process running only on your computer.
+AI Turbocharger runs as a local MCP server over stdio. OpenCode starts the process for you, so you do not need a hosted server, public HTTPS URL, Docker, or an API key.
 
 ## Requirements
 
-- A deployed AI Turbocharger server with a stable public HTTPS URL.
-- A ChatGPT account/workspace that permits custom MCP connections.
-- Permission to create or add custom apps in that workspace.
+- Python 3.10 or newer.
+- [OpenCode](https://opencode.ai/) installed and available in your terminal.
 
-Custom MCP availability and publishing permissions vary by plan and workspace. Check the current [OpenAI Help Center guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+## 1. Install AI Turbocharger
 
-## 1. Deploy the server
-
-Build and run the included Docker image:
+Run:
 
 ```bash
-docker build -t ai-turbocharger .
-docker run --rm -p 8000:8000 ai-turbocharger
+python -m pip install "git+https://github.com/m7eclaude-dot/Ai-Turbocharge.git"
 ```
 
-Deploy the image to a host that supports long-lived HTTP services. Configure the host to expose port 8000 over HTTPS. The MCP endpoint is:
+Make sure the Python environment that receives the package also makes the `ai-turbocharger-mcp` command available to OpenCode.
 
-```text
-https://YOUR-DOMAIN/mcp
+## 2. Register the MCP server
+
+Run:
+
+```bash
+opencode mcp add ai-turbocharger -- ai-turbocharger-mcp
 ```
 
-Do not use a private localhost URL in ChatGPT. Do not expose a development server publicly without reviewing its security and access controls.
+This registers a local stdio server in your OpenCode configuration.
 
-## 2. Add it in ChatGPT
+You can check its status with:
 
-1. Open ChatGPT on the web.
-2. Open **Plugins**.
-3. Select the plus button, then **Add custom MCP server**.
-4. Name it **AI Turbocharger**.
-5. Enter your public HTTPS endpoint ending in `/mcp`.
-6. Review the risk notice and authentication settings, then create the app.
-7. Review the discovered tools and enable only the tools you intend to use.
+```bash
+opencode mcp list
+```
 
-The exact labels can change as the ChatGPT interface evolves.
+Inside OpenCode, run `/mcps` to inspect the configured server and its connection.
 
-## 3. Use it in a conversation
+## 3. Manual configuration (optional)
 
-Start a new conversation, type `@` in the message box, choose **AI Turbocharger**, and try:
+Add the following server entry to your OpenCode configuration:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "ai-turbocharger": {
+        "type": "local",
+        "command": ["ai-turbocharger-mcp"]
+      }
+    }
+  }
+}
+```
+
+OpenCode's configuration supports local MCP servers with a command array. See the [official OpenCode MCP documentation](https://opencode.ai/docs/mcp-servers) for configuration locations and options.
+
+## 4. Try the tools
+
+Ask your OpenCode agent to:
 
 - "Audit this prompt and tell me what is missing: …"
 - "Compress this prompt conservatively without losing any requirements: …"
 - "Compare the compression modes for this prompt: …"
 - "Turn this idea into a project brief: …"
+- "Estimate the token count of this text: …"
 
-ChatGPT may ask you to confirm actions when an app has write-capable tools. AI Turbocharger's current tools are designed for prompt analysis and text generation, not external account modification.
-
-## 4. Available tools
+## Available tools
 
 - `compress_prompt_tool`
 - `brainstorm_project`
@@ -61,11 +76,11 @@ ChatGPT may ask you to confirm actions when an app has write-capable tools. AI T
 
 ## Troubleshooting
 
-- **App cannot connect:** verify that the deployed service is running and that `https://YOUR-DOMAIN/mcp` is reachable over HTTPS.
-- **No tools appear:** refresh the app connection in ChatGPT and check server logs.
-- **Connection works locally but not in ChatGPT:** ChatGPT needs a remote endpoint; a local stdio process is not enough.
-- **Cannot add a custom server:** your plan or workspace administrator may not permit custom MCP connections.
+- **Server command not found:** ensure the Python Scripts directory containing `ai-turbocharger-mcp` is on the PATH used by OpenCode, or use the full executable path in the OpenCode command array.
+- **Server does not start:** run `ai-turbocharger-mcp` directly in a terminal to check for Python or dependency errors.
+- **No tools appear:** run `opencode mcp list`, then use `/mcps` inside OpenCode and inspect the server status.
+- **Wrong Python environment:** install the package into the same environment whose executable OpenCode launches.
 
 ## Security
 
-Only connect to servers you trust. The deployed service receives the prompt text and arguments ChatGPT sends to its tools. Keep dependencies updated, avoid logging user prompt contents, and do not add credentials or unrelated account access to this service.
+The MCP server runs locally under your operating-system account and receives the prompt text and arguments OpenCode sends to its tools. Only install software you trust, keep dependencies updated, and avoid logging sensitive prompt contents.
