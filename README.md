@@ -58,7 +58,7 @@ python -m pip install git+https://github.com/m7eclaude-dot/Ai-Turbocharge.git
 | **Off** | Leaves the prompt untouched. |
 | **Brainstorm** | Turns a rough idea into a starter brief and asks useful clarifying questions. |
 | **Token estimate** | Estimates prompt size and compares compression results. |
-| **Effort profiles** | Creates Quick, Balanced, Deep, and Maximum guidance for clients to apply where supported. |
+| **Prompt audit** | Checks for a clear goal, audience, context, constraints, output format, and success criteria. |\n| **Effort profiles** | Creates Quick, Balanced, Deep, and Maximum guidance for clients to apply where supported. |
 
 ### Try it in your terminal
 
@@ -73,7 +73,7 @@ ai-turbocharger compress "Build a cross-platform application with offline suppor
 ai-turbocharger brainstorm "An app that helps students organize homework"
 
 # Get a deeper-work instruction profile
-ai-turbocharger effort maximum
+ai-turbocharger audit "Build a web app for students. Must use Python. Return JSON."\nai-turbocharger effort maximum
 
 # Print MCP setup instructions
 ai-turbocharger init
@@ -113,7 +113,7 @@ Once connected, the server exposes:
 - `brainstorm_project`
 - `estimate_prompt_tokens`
 - `compare_compression_modes`
-- `set_reasoning_effort`
+- `audit_prompt_quality`\n- `set_reasoning_effort`
 
 ## 🧠 Built for choice, not lock-in
 
@@ -150,7 +150,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and [CHANGELO
 
 - [x] Python CLI and MCP server foundation
 - [x] Ponytail, Caveman, Automatic, and Off modes
-- [x] Brainstorming and effort-profile tools
+- [x] Brainstorming, prompt-audit, and effort-profile tools
 - [x] CI test workflow and contribution templates
 - [ ] Model-aware token counting through optional tokenizer integrations
 - [ ] User-defined compression rules and protected phrases
