@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">AI Turbocharger mark</title>
+  <desc id="desc">A monochrome geometric turbine mark inside a rounded square.</desc>
+  <rect width="256" height="256" rx="52" fill="#111111"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="128" cy="128" r="78"/>
+    <path d="M128 50v48"/>
+    <path d="M206 128h-48"/>
+    <path d="M128 206v-48"/>
+    <path d="M50 128h48"/>
+  </g>
+  <path d="M128 78c-21 0-38 17-38 38 0 17 10 29 25 35l-15 38c-3 8 5 15 13 11l34-19c14-8 22-22 22-38 0-36-18-65-41-65Z" fill="#FFFFFF"/>
+  <circle cx="128" cy="128" r="12" fill="#111111"/>
+</svg>
