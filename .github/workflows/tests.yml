@@ -24,6 +24,14 @@ jobs:
       - name: Run tests
         run: pytest -q
       - name: Check CLI entry point
-        run: ai-turbocharger --help
+        run: |
+          ai-turbocharger --help
+          ai-turbocharger --version
       - name: Build distributions
         run: python -m build
+      - name: Install wheel in a clean environment
+        run: |
+          python -m venv .venv-clean
+          .venv-clean/bin/python -m pip install dist/*.whl
+          .venv-clean/bin/ai-turbocharger --version
+          .venv-clean/bin/ai-turbocharger --help
