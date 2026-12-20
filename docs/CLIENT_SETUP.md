@@ -1,83 +1,56 @@
-# Connect AI Turbocharger to Codex and Claude Code
+# Connect AI Turbocharger to ChatGPT
 
-AI Turbocharger is a local Model Context Protocol (MCP) server that uses standard input/output (stdio). Install it once, then connect it to each compatible client.
+AI Turbocharger is a remote MCP server. ChatGPT's web app connects to a reachable HTTPS MCP endpoint; it cannot connect directly to a process running only on your computer.
 
-## 1. Install
+## Requirements
 
-Requires Python 3.10 or newer.
+- A deployed AI Turbocharger server with a stable public HTTPS URL.
+- A ChatGPT account/workspace that permits custom MCP connections.
+- Permission to create or add custom apps in that workspace.
 
-```bash
-python -m pip install --user pipx
-python -m pipx ensurepath
-pipx install git+https://github.com/m7eclaude-dot/Ai-Turbocharge.git
-```
+Custom MCP availability and publishing permissions vary by plan and workspace. Check the current [OpenAI Help Center guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
-Restart the terminal if needed. Check that the command is available:
+## 1. Deploy the server
 
-```bash
-ai-turbocharger-mcp
-```
-
-The command starts the server and waits for an MCP client. Use Ctrl+C to stop a manual test. Do not leave a manually started copy running while the client is also trying to launch it.
-
-If the executable is not found, locate it with `where ai-turbocharger-mcp` on Windows or `which ai-turbocharger-mcp` on macOS/Linux. Use the full path in the client configuration if necessary.
-
-## 2. OpenAI Codex
-
-Add the server from a terminal:
+Build and run the included Docker image:
 
 ```bash
-codex mcp add ai-turbocharger -- ai-turbocharger-mcp
-codex mcp list
+docker build -t ai-turbocharger .
+docker run --rm -p 8000:8000 ai-turbocharger
 ```
 
-Restart Codex if it is already open. In the Codex interface, use `/mcp` to inspect available MCP servers and tools.
+Deploy the image to a host that supports long-lived HTTP services. Configure the host to expose port 8000 over HTTPS. The MCP endpoint is:
 
-Alternatively, add this entry to `~/.codex/config.toml`:
-
-```toml
-[mcp_servers.ai-turbocharger]
-command = "ai-turbocharger-mcp"
-args = []
+```text
+https://YOUR-DOMAIN/mcp
 ```
 
-If Codex cannot resolve the command, replace it with the absolute executable path. Codex supports project-scoped configuration in `.codex/config.toml` for trusted projects as well.
+Do not use a private localhost URL in ChatGPT. Do not expose a development server publicly without reviewing its security and access controls.
 
-Official documentation: https://developers.openai.com/codex/mcp/
+## 2. Add it in ChatGPT
 
-## 3. Claude Code
+1. Open ChatGPT on the web.
+2. Open **Plugins**.
+3. Select the plus button, then **Add custom MCP server**.
+4. Name it **AI Turbocharger**.
+5. Enter your public HTTPS endpoint ending in `/mcp`.
+6. Review the risk notice and authentication settings, then create the app.
+7. Review the discovered tools and enable only the tools you intend to use.
 
-Add a user-scoped server:
+The exact labels can change as the ChatGPT interface evolves.
 
-```bash
-claude mcp add --transport stdio --scope user ai-turbocharger -- ai-turbocharger-mcp
-claude mcp list
-claude mcp get ai-turbocharger
-```
+## 3. Use it in a conversation
 
-Restart or reopen Claude Code, then run `/mcp` to inspect the server.
+Start a new conversation, type `@` in the message box, choose **AI Turbocharger**, and try:
 
-For a project-scoped connection, create `.mcp.json` in the project root:
+- "Audit this prompt and tell me what is missing: …"
+- "Compress this prompt conservatively without losing any requirements: …"
+- "Compare the compression modes for this prompt: …"
+- "Turn this idea into a project brief: …"
 
-```json
-{
-  "mcpServers": {
-    "ai-turbocharger": {
-      "type": "stdio",
-      "command": "ai-turbocharger-mcp",
-      "args": []
-    }
-  }
-}
-```
-
-Claude Code may request approval for a project-scoped server. Review the configuration before approving it. Use an absolute executable path if the command is not found.
-
-Official documentation: https://docs.anthropic.com/en/docs/claude-code/mcp
+ChatGPT may ask you to confirm actions when an app has write-capable tools. AI Turbocharger's current tools are designed for prompt analysis and text generation, not external account modification.
 
 ## 4. Available tools
-
-The server exposes six MCP tools:
 
 - `compress_prompt_tool`
 - `brainstorm_project`
@@ -86,11 +59,13 @@ The server exposes six MCP tools:
 - `audit_prompt_quality`
 - `get_effort_guidance`
 
-## Compatibility notes
+## Troubleshooting
 
-- The client must support local stdio MCP servers.
-- This setup does not make the tool available to every AI website or application.
-- Codex and Claude Code configuration formats are different; use the section for the client you are configuring.
-- Effort guidance is a portable instruction profile. It cannot override model-native reasoning settings.
-- Token estimates and prompt audits are heuristic. Compression may remove nuance; review its output.
-- The MCP client is a separate application and may have its own data handling and telemetry policies.
+- **App cannot connect:** verify that the deployed service is running and that `https://YOUR-DOMAIN/mcp` is reachable over HTTPS.
+- **No tools appear:** refresh the app connection in ChatGPT and check server logs.
+- **Connection works locally but not in ChatGPT:** ChatGPT needs a remote endpoint; a local stdio process is not enough.
+- **Cannot add a custom server:** your plan or workspace administrator may not permit custom MCP connections.
+
+## Security
+
+Only connect to servers you trust. The deployed service receives the prompt text and arguments ChatGPT sends to its tools. Keep dependencies updated, avoid logging user prompt contents, and do not add credentials or unrelated account access to this service.
