@@ -6,7 +6,7 @@ import json
 import sys
 
 from . import __version__
-from .core import brainstorm, compress_prompt, estimate_tokens\nfrom .effort import get_effort_profile
+from .core import audit_prompt, brainstorm, compress_prompt, estimate_tokens\nfrom .effort import get_effort_profile
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -22,7 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
     idea = sub.add_parser("brainstorm", help="Create a starter brief from an idea.")
     idea.add_argument("idea")
     idea.add_argument("--json", action="store_true")
-    effort = sub.add_parser("effort", help="Show a portable reasoning-effort profile.")\n    effort.add_argument("level", choices=("quick", "balanced", "deep", "maximum"), default="balanced", nargs="?")\n    sub.add_parser("init", help="Print MCP setup instructions.")
+    audit = sub.add_parser("audit", help="Check a prompt for missing ingredients.")\n    audit.add_argument("prompt")\n    effort = sub.add_parser("effort", help="Show a portable reasoning-effort profile.")\n    effort.add_argument("level", choices=("quick", "balanced", "deep", "maximum"), default="balanced", nargs="?")\n    sub.add_parser("init", help="Print MCP setup instructions.")
     return parser
 
 
@@ -41,7 +41,7 @@ def main() -> None:
         result = brainstorm(args.idea)
         print(json.dumps(result, indent=2, ensure_ascii=False) if args.json else
               "\n".join([f"Idea: {result['idea']}", "", "Questions:", *[f"- {q}" for q in result["questions"]]]))
-    elif args.command == "effort":\n        print(json.dumps(get_effort_profile(args.level), indent=2))\n    elif args.command == "init":
+    elif args.command == "audit":\n        print(json.dumps(audit_prompt(args.prompt), indent=2))\n    elif args.command == "effort":\n        print(json.dumps(get_effort_profile(args.level), indent=2))\n    elif args.command == "init":
         print("MCP server command: ai-turbocharger-mcp")
         print('Add to your MCP client config: {"mcpServers":{"ai-turbocharger":{"command":"ai-turbocharger-mcp","args":[]}}}')
         print("Some clients require an absolute executable path. Run: where ai-turbocharger-mcp (Windows) or which ai-turbocharger-mcp (macOS/Linux).")
