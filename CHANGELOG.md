@@ -5,18 +5,14 @@ All notable changes to AI Turbocharger are documented here.
 ## Unreleased
 
 ### Changed
-- Refocused the project exclusively on ChatGPT custom MCP apps.
-- Replaced local-client setup instructions with remote HTTPS MCP deployment guidance.
-- Added Streamable HTTP transport for ChatGPT connections.
-- Updated package metadata and CLI setup guidance for the ChatGPT-focused release.
-- Clarified that custom MCP availability depends on ChatGPT plan and workspace permissions.
-
-### Added
-- Docker deployment for the remote MCP service.
-- ChatGPT custom MCP connection and troubleshooting guide.
+- Refocused the project exclusively on OpenCode.
+- Made the local stdio MCP server the primary integration.
+- Replaced ChatGPT connection and deployment instructions with OpenCode installation and configuration guidance.
+- Updated package metadata, CLI guidance, and MCP server instructions for OpenCode.
 
 ### Removed
-- Codex and Claude Code setup instructions and product positioning.
+- ChatGPT-specific setup instructions and product positioning.
+- Remote HTTP deployment as the documented default workflow.
 
 ## [0.1.0] - 2026-12-21
 
