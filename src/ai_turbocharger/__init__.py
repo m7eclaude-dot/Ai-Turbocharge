@@ -1,3 +1,3 @@
-"""AI Turbocharger: local prompt tools for MCP-compatible AI clients."""
+"""AI Turbocharger: prompt tools for ChatGPT."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
