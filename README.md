@@ -12,7 +12,7 @@
 
 ---
 
-AI Turbocharger is a Python toolkit designed specifically to extend **ChatGPT** with practical prompt and planning tools. It exposes its capabilities through a remote Model Context Protocol (MCP) server that ChatGPT can connect to as a custom app/plugin where the account and workspace support custom MCP connections.
+Website: **https://m7eclaude-dot.github.io/Ai-Turbocharge/** (GitHub Pages deployment)\n\nAI Turbocharger is a Python toolkit designed specifically to extend **ChatGPT** with practical prompt and planning tools. It exposes its capabilities through a remote Model Context Protocol (MCP) server that ChatGPT can connect to as a custom app/plugin where the account and workspace support custom MCP connections.
 
 This is a ChatGPT-focused project. It is not a browser extension, does not call an AI provider API, and does not bypass ChatGPT plan or workspace restrictions.
 
