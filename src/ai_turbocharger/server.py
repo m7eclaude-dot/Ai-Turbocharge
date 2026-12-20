@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from mcp.server.fastmcp import FastMCP
 
-from .core import brainstorm, compare_modes, compress_prompt, estimate_tokens
+from .core import audit_prompt, brainstorm, compare_modes, compress_prompt, estimate_tokens
 
 mcp = FastMCP(
     "AI Turbocharger",
