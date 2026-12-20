@@ -53,7 +53,7 @@ Some clients require an absolute executable path. Find it with `which ai-turboch
 - **Automatic**: chooses a conservative compression strategy.
 - **Off**: returns the original prompt unchanged.
 - **Brainstorming**: converts rough ideas into briefs and asks focused questions about missing requirements.
-- **Token estimates**: compares approximate original and compressed sizes.
+- **Token estimates**: compares approximate original and compressed sizes.\n- **Effort profiles**: portable Quick, Balanced, Deep, and Maximum guidance for clients to apply where supported.
 
 Compression is heuristic and does not guarantee semantic preservation. Token counts are estimates, not exact model-tokenizer counts. Review compressed prompts before using them in high-stakes tasks.
 
@@ -68,7 +68,7 @@ ai-turbocharger brainstorm "An app that helps me study"
 ai-turbocharger init
 ```
 
-## Development
+The effort profile tool supplies instructions; it cannot override a model provider’s native reasoning controls.\n\n## Development
 
 ```bash
 git clone https://github.com/m7eclaude-dot/Ai-Turbocharge.git
