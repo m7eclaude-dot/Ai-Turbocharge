@@ -13,7 +13,7 @@ from .effort import get_effort_profile
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ai-turbocharger",
-        description="Prompt and planning utilities for ChatGPT workflows.",
+        description="Prompt and planning utilities for OpenCode workflows.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -45,7 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
     )
 
-    sub.add_parser("init", help="Print ChatGPT connection guidance.")
+    sub.add_parser("init", help="Print OpenCode MCP setup instructions.")
     return parser
 
 
@@ -84,8 +84,10 @@ def main() -> None:
     elif args.command == "effort":
         print(json.dumps(get_effort_profile(args.level), indent=2, ensure_ascii=False))
     elif args.command == "init":
-        print("AI Turbocharger is a remote MCP app for ChatGPT.")
-        print("Deploy the server and add its HTTPS /mcp endpoint in ChatGPT Plugins.")
+        print("AI Turbocharger is a local MCP server for OpenCode.")
+        print("Install: python -m pip install \"git+https://github.com/m7eclaude-dot/Ai-Turbocharge.git\"")
+        print("Register: opencode mcp add ai-turbocharger -- ai-turbocharger-mcp")
+        print("Verify: opencode mcp list")
         print("Setup guide: https://github.com/m7eclaude-dot/Ai-Turbocharge/blob/main/docs/CLIENT_SETUP.md")
 
 
