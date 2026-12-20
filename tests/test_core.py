@@ -1,6 +1,13 @@
 import pytest
 
-from ai_turbocharger.core import brainstorm, compare_modes, compress_prompt, estimate_tokens
+from ai_turbocharger.core import (
+    audit_prompt,
+    brainstorm,
+    compare_modes,
+    compress_prompt,
+    estimate_tokens,
+)
+from ai_turbocharger.effort import get_effort_profile
 
 
 def test_off_mode_preserves_exact_text():
@@ -30,8 +37,18 @@ def test_caveman_is_available():
     assert "+" in result.compressed
 
 
+def test_automatic_mode_is_conservative():
+    automatic = compress_prompt("Please create an application.", "automatic")
+    ponytail = compress_prompt("Please create an application.", "ponytail")
+    assert automatic.compressed == ponytail.compressed
+
+
 def test_token_estimate_empty():
     assert estimate_tokens("") == 0
+
+
+def test_token_estimate_is_nonzero_for_nonempty_text():
+    assert estimate_tokens("x") == 1
 
 
 def test_brainstorm_returns_questions():
@@ -45,16 +62,27 @@ def test_compare_has_three_modes():
 
 
 def test_audit_prompt_reports_missing_sections():
-    from ai_turbocharger.core import audit_prompt
-
-    result = audit_prompt("Build a web app for students. Must use Python. Return JSON. Done when tests pass.")
+    result = audit_prompt(
+        "Build a web app for students. Must use Python. Return JSON. Done when tests pass."
+    )
     assert result["score"] > 0
     assert "suggestions" in result
     assert result["checks"]["clear_goal"] is True
 
 
 def test_audit_rejects_empty_prompt():
-    from ai_turbocharger.core import audit_prompt
-
     with pytest.raises(ValueError):
         audit_prompt(" ")
+
+
+@pytest.mark.parametrize("level", ["quick", "balanced", "deep", "maximum"])
+def test_effort_profile_has_portable_guidance(level):
+    result = get_effort_profile(level)
+    assert result["level"] == level
+    assert result["guidance"]
+    assert result["best_for"]
+
+
+def test_unknown_effort_level_rejected():
+    with pytest.raises(ValueError):
+        get_effort_profile("impossible")  # type: ignore[arg-type]
