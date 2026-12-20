@@ -1,4 +1,4 @@
-"""ChatGPT-compatible Streamable HTTP MCP server."""
+"""OpenCode-compatible stdio MCP server."""
 from __future__ import annotations
 
 import os
@@ -19,7 +19,7 @@ mcp = FastMCP(
     host=os.getenv("HOST", "0.0.0.0"),
     port=int(os.getenv("PORT", "8000")),
     instructions=(
-        "AI Turbocharger provides prompt and planning utilities for ChatGPT. "
+        "AI Turbocharger provides prompt and planning utilities for OpenCode. "
         "Use compression conservatively and preserve explicit requirements. "
         "Prompt audits and token counts are heuristic estimates. "
         "Effort profiles are guidance only and cannot change model-native settings. "
@@ -78,14 +78,9 @@ def get_effort_guidance(level: str = "balanced") -> dict[str, str]:
 
 
 def main() -> None:
-    """Run the remote Streamable HTTP server for ChatGPT."""
-    mcp.run(transport="streamable-http")
-
-
-def stdio_main() -> None:
-    """Run stdio transport for local development and protocol tests."""
+    """Run the stdio MCP server launched by OpenCode."""
     mcp.run(transport="stdio")
 
 
 if __name__ == "__main__":
-    stdio_main()
+    main()
