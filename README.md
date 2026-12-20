@@ -1,14 +1,33 @@
-# AI Turbocharger
+<div align="center">
 
-A provider-independent Python toolkit that exposes brainstorming and prompt-optimization tools to compatible AI clients through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/).
+# ⚡ AI Turbocharger
 
-> This is not a browser/editor extension and does not connect directly to every AI platform. It runs as a local MCP server; each AI client must support MCP and be configured to launch it.
+### Give every MCP-compatible AI a better starting point.
 
-## Install
+**Brainstorm smarter. Compress prompts. Compare token estimates. Shape the effort.**
 
-Requires Python 3.10+.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![MCP](https://img.shields.io/badge/Protocol-MCP-6E56CF)](https://modelcontextprotocol.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Tests](https://github.com/m7eclaude-dot/Ai-Turbocharge/actions/workflows/tests.yml/badge.svg)](https://github.com/m7eclaude-dot/Ai-Turbocharge/actions/workflows/tests.yml)
 
-### Recommended: pipx
+[Install](#-install) · [Features](#-what-it-does) · [Connect an-ai-client](docs/CLIENT_SETUP.md) · [Contribute](CONTRIBUTING.md)
+
+</div>
+
+---
+
+AI Turbocharger is a local-first Python toolkit that exposes reusable prompt and brainstorming tools to AI applications through the **Model Context Protocol (MCP)**.
+
+Instead of building a separate extension for every AI product, connect one MCP server to any client that supports MCP. Your AI client remains the model interface; Turbocharger supplies extra tools.
+
+> **Compatibility, honestly:** this works with MCP-compatible clients that allow local stdio servers. It does not magically integrate with every AI website or app. Each client must support MCP and may have its own setup requirements.
+
+## ⚡ Install
+
+Requires Python 3.10 or newer.
+
+**Recommended — isolated install with pipx:**
 
 ```bash
 python -m pip install --user pipx
@@ -20,18 +39,55 @@ Restart your terminal, then:
 
 ```bash
 ai-turbocharger --help
-ai-turbocharger compress "Create a Python todo app with SQLite and tests" --mode automatic
+ai-turbocharger-mcp
 ```
 
-### Alternative: pip
+**Or install with pip:**
 
 ```bash
 python -m pip install git+https://github.com/m7eclaude-dot/Ai-Turbocharge.git
 ```
 
-## Connect an MCP-compatible AI client
+## 🚀 What it does
 
-Run `ai-turbocharger-mcp` or add this server entry to your client's MCP configuration:
+| Tool | What you get |
+|---|---|
+| **Ponytail** | Tightens wordy prompts while keeping their natural structure. |
+| **Caveman** | Turns prompts into ultra-compact shorthand. Review carefully: this mode is intentionally aggressive. |
+| **Automatic** | Uses conservative compression by default. |
+| **Off** | Leaves the prompt untouched. |
+| **Brainstorm** | Turns a rough idea into a starter brief and asks useful clarifying questions. |
+| **Token estimate** | Estimates prompt size and compares compression results. |
+| **Effort profiles** | Creates Quick, Balanced, Deep, and Maximum guidance for clients to apply where supported. |
+
+### Try it in your terminal
+
+```bash
+# Compare a normal prompt with a concise version
+ai-turbocharger compress "Please create a Python application with a database and automated tests" --mode ponytail
+
+# Go full caveman
+ai-turbocharger compress "Build a cross-platform application with offline support" --mode caveman
+
+# Turn an idea into a project starting point
+ai-turbocharger brainstorm "An app that helps students organize homework"
+
+# Get a deeper-work instruction profile
+ai-turbocharger effort maximum
+
+# Print MCP setup instructions
+ai-turbocharger init
+```
+
+## 🔌 Connect your AI
+
+Start the server:
+
+```bash
+ai-turbocharger-mcp
+```
+
+Add a stdio server entry to your AI client's MCP configuration (the exact file and format depend on the client):
 
 ```json
 {
@@ -44,31 +100,39 @@ Run `ai-turbocharger-mcp` or add this server entry to your client's MCP configur
 }
 ```
 
-Some clients require an absolute executable path. Find it with `which ai-turbocharger-mcp` (macOS/Linux) or `where ai-turbocharger-mcp` (Windows). Configuration formats differ by client. Clients without MCP/tool support cannot load it directly.
+If the client cannot find the command, use its absolute path:
 
-## Features
+- macOS/Linux: `which ai-turbocharger-mcp`
+- Windows: `where ai-turbocharger-mcp`
 
-- **Ponytail**: concise structured compression while preserving intent.
-- **Caveman**: aggressive shorthand compression; use when brevity matters more than natural phrasing.
-- **Automatic**: chooses a conservative compression strategy.
-- **Off**: returns the original prompt unchanged.
-- **Brainstorming**: converts rough ideas into briefs and asks focused questions about missing requirements.
-- **Token estimates**: compares approximate original and compressed sizes.\n- **Effort profiles**: portable Quick, Balanced, Deep, and Maximum guidance for clients to apply where supported.
+**[Read the client setup guide →](docs/CLIENT_SETUP.md)**
 
-Compression is heuristic and does not guarantee semantic preservation. Token counts are estimates, not exact model-tokenizer counts. Review compressed prompts before using them in high-stakes tasks.
+Once connected, the server exposes:
 
-## CLI
+- `compress_prompt_tool`
+- `brainstorm_project`
+- `estimate_prompt_tokens`
+- `compare_compression_modes`
+- `set_reasoning_effort`
 
-```bash
-ai-turbocharger compress "Your prompt here" --mode ponytail
-ai-turbocharger compress "Your prompt here" --mode caveman
-ai-turbocharger compress "Your prompt here" --mode automatic
-ai-turbocharger estimate "Your prompt here"
-ai-turbocharger brainstorm "An app that helps me study"
-ai-turbocharger init
-```
+## 🧠 Built for choice, not lock-in
 
-The effort profile tool supplies instructions; it cannot override a model provider’s native reasoning controls.\n\n## Development
+AI Turbocharger does not require an OpenAI, Anthropic, Google, or other model-provider API key. It runs its core transformations locally and exposes tools over MCP. Your chosen AI client decides when to call them.
+
+Reasoning profiles are portable instructions, **not** a way to override a model's private reasoning settings. A client or model may ignore them.
+
+## 🔒 Privacy by design
+
+- No model-provider API calls in the core package.
+- No account required by this tool.
+- Prompt processing happens locally in the Python process.
+- Your MCP client is a separate application and may have its own telemetry, logs, or data policies. Check those before sending sensitive material.
+
+## ⚠️ A note about token savings
+
+Token counts are rough estimates based on text length, not exact counts from every model's tokenizer. Compression is heuristic and cannot guarantee that every nuance survives. Always review compressed prompts, especially code requirements, safety constraints, legal text, and other high-stakes instructions.
+
+## 🛠️ Development
 
 ```bash
 git clone https://github.com/m7eclaude-dot/Ai-Turbocharge.git
@@ -80,8 +144,31 @@ python -m pip install -e ".[dev]"
 pytest
 ```
 
-The core runs locally and makes no model-provider API calls. Prompts are processed in memory by this package.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and [CHANGELOG.md](CHANGELOG.md) for changes.
+
+## 🗺️ Roadmap
+
+- [x] Python CLI and MCP server foundation
+- [x] Ponytail, Caveman, Automatic, and Off modes
+- [x] Brainstorming and effort-profile tools
+- [x] CI test workflow and contribution templates
+- [ ] Model-aware token counting through optional tokenizer integrations
+- [ ] User-defined compression rules and protected phrases
+- [ ] Prompt quality checks for missing requirements and contradictions
+- [ ] More client-specific setup guides, verified against current client docs
+
+Have an idea? [Open a feature request](https://github.com/m7eclaude-dot/Ai-Turbocharge/issues/new?template=feature_request.yml).
+
+## 🤝 Help build it
+
+AI Turbocharger is an early open-source project. Bug reports, tests, documentation improvements, and thoughtful feature ideas are welcome.
+
+- [Report a bug](https://github.com/m7eclaude-dot/Ai-Turbocharge/issues/new?template=bug_report.yml)
+- [Request a feature](https://github.com/m7eclaude-dot/Ai-Turbocharge/issues/new?template=feature_request.yml)
+- [Contributing guide](CONTRIBUTING.md)
+
+If this project saves you time, consider giving it a ⭐ on GitHub and sharing it with someone who works with AI tools.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
