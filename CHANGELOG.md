@@ -5,19 +5,18 @@ All notable changes to AI Turbocharger are documented here.
 ## Unreleased
 
 ### Changed
-- Replaced the previous visual identity with a monochrome geometric mark and wordmark.
-- Rebuilt the README around installation, capabilities, and client setup.
-- Added dedicated OpenAI Codex and Claude Code connection instructions.
-- Corrected the CLI implementation and aligned the MCP server with the documented tool list.
-- Clarified that effort profiles are guidance and do not control model-native reasoning settings.
-- Raised the minimum supported MCP SDK version to 1.28 while keeping the v1 compatibility boundary.
+- Refocused the project exclusively on ChatGPT custom MCP apps.
+- Replaced local-client setup instructions with remote HTTPS MCP deployment guidance.
+- Added Streamable HTTP transport for ChatGPT connections.
+- Updated package metadata and CLI setup guidance for the ChatGPT-focused release.
+- Clarified that custom MCP availability depends on ChatGPT plan and workspace permissions.
 
 ### Added
-- Six MCP tools: prompt compression, brainstorming, token estimation, compression comparison, prompt auditing, and effort guidance.
-- Expanded unit tests for effort profiles and automatic compression behavior.
-- An MCP stdio protocol smoke test that lists the server's tools and calls a real tool.
-- CI checks for Python compilation, CLI availability, and source/wheel builds.
-- A release checklist covering CI, clean installs, Codex, Claude Code, and PyPI.
+- Docker deployment for the remote MCP service.
+- ChatGPT custom MCP connection and troubleshooting guide.
+
+### Removed
+- Codex and Claude Code setup instructions and product positioning.
 
 ## [0.1.0] - 2026-12-21
 
