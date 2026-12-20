@@ -129,3 +129,35 @@ def compare_modes(prompt: str) -> dict[str, object]:
         for mode in ("off", "ponytail", "caveman")
         for result in [compress_prompt(prompt, mode)] 
     }
+
+
+def audit_prompt(prompt: str) -> dict[str, object]:
+    """Check a prompt for common missing ingredients; this is a heuristic checklist."""
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise ValueError("Prompt must be a non-empty string.")
+    text = prompt.lower()
+    checks = {
+        "clear_goal": any(term in text for term in ("build", "create", "write", "explain", "analyze", "design", "fix", "summarize")),
+        "audience": any(term in text for term in ("for users", "for students", "for developers", "audience", "beginner", "expert")),
+        "context": any(term in text for term in ("because", "context", "currently", "background", "project", "existing")),
+        "constraints": any(term in text for term in ("must", "don't", "do not", "without", "under ", "limit", "constraint", "required")),
+        "output_format": any(term in text for term in ("format", "json", "markdown", "table", "bullet", "code", "report")),
+        "success_criteria": any(term in text for term in ("acceptance", "success", "criteria", "test", "expected result", "done when")),
+    }
+    suggestions = {
+        "clear_goal": "State the exact task and desired outcome.",
+        "audience": "Specify who the result is for and their experience level.",
+        "context": "Add the relevant background, existing system, or reason for the task.",
+        "constraints": "List non-negotiable requirements, limits, and things to avoid.",
+        "output_format": "Say what the answer or deliverable should look like.",
+        "success_criteria": "Describe how to tell whether the result is correct or complete.",
+    }
+    missing = [key for key, passed in checks.items() if not passed]
+    score = round(sum(checks.values()) / len(checks) * 100)
+    return {
+        "score": score,
+        "checks": checks,
+        "missing": missing,
+        "suggestions": [suggestions[key] for key in missing],
+        "note": "Heuristic checklist only. A missing keyword does not prove the prompt lacks that information.",
+    }
