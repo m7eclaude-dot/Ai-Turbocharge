@@ -1,5 +1,7 @@
-"""Model Context Protocol server entry point."""
+"""ChatGPT-compatible Streamable HTTP MCP server."""
 from __future__ import annotations
+
+import os
 
 from mcp.server.fastmcp import FastMCP
 
@@ -15,7 +17,7 @@ from .effort import get_effort_profile
 mcp = FastMCP(
     "AI Turbocharger",
     instructions=(
-        "AI Turbocharger provides local prompt and planning utilities. "
+        "AI Turbocharger provides prompt and planning utilities for ChatGPT. "
         "Use compression conservatively and preserve explicit requirements. "
         "Prompt audits and token counts are heuristic estimates. "
         "Effort profiles are guidance only and cannot change model-native settings. "
@@ -74,9 +76,16 @@ def get_effort_guidance(level: str = "balanced") -> dict[str, str]:
 
 
 def main() -> None:
-    """Run the MCP server over standard input and output."""
+    """Run the remote Streamable HTTP server for ChatGPT."""
+    mcp.settings.host = os.getenv("HOST", "0.0.0.0")
+    mcp.settings.port = int(os.getenv("PORT", "8000"))
+    mcp.run(transport="streamable-http")
+
+
+def stdio_main() -> None:
+    """Run stdio transport for local development and protocol tests."""
     mcp.run(transport="stdio")
 
 
 if __name__ == "__main__":
-    main()
+    stdio_main()
