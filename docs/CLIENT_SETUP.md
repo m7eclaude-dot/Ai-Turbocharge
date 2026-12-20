@@ -52,6 +52,7 @@ Add a user-scoped server:
 ```bash
 claude mcp add --transport stdio --scope user ai-turbocharger -- ai-turbocharger-mcp
 claude mcp list
+claude mcp get ai-turbocharger
 ```
 
 Restart or reopen Claude Code, then run `/mcp` to inspect the server.
