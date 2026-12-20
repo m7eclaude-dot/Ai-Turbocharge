@@ -5,12 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "ai-turbocharger"
 version = "0.1.0"
-description = "Provider-independent brainstorming and prompt optimization tools for MCP-compatible AI clients."
+description = "A local-first prompt and planning toolkit for MCP-compatible AI clients."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "AI Turbocharger contributors" }]
-keywords = ["ai", "mcp", "prompt-engineering", "brainstorming", "prompt-compression"]
+keywords = ["ai", "mcp", "codex", "claude-code", "prompt-engineering", "prompt-compression"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
