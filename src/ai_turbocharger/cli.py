@@ -13,7 +13,7 @@ from .effort import get_effort_profile
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ai-turbocharger",
-        description="Local prompt and planning utilities for MCP-compatible AI clients.",
+        description="Prompt and planning utilities for ChatGPT workflows.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -45,7 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
     )
 
-    sub.add_parser("init", help="Print MCP setup instructions.")
+    sub.add_parser("init", help="Print ChatGPT connection guidance.")
     return parser
 
 
@@ -84,11 +84,9 @@ def main() -> None:
     elif args.command == "effort":
         print(json.dumps(get_effort_profile(args.level), indent=2, ensure_ascii=False))
     elif args.command == "init":
-        print("MCP server command: ai-turbocharger-mcp")
-        print("\nCodex:")
-        print("  codex mcp add ai-turbocharger -- ai-turbocharger-mcp")
-        print("\nClaude Code:")
-        print("  claude mcp add --transport stdio --scope user ai-turbocharger -- ai-turbocharger-mcp")
+        print("AI Turbocharger is a remote MCP app for ChatGPT.")
+        print("Deploy the server and add its HTTPS /mcp endpoint in ChatGPT Plugins.")
+        print("Setup guide: https://github.com/m7eclaude-dot/Ai-Turbocharge/blob/main/docs/CLIENT_SETUP.md")
 
 
 if __name__ == "__main__":
