@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ai-turbocharger"
-version = "0.2.0"
-description = "A ChatGPT-focused prompt toolkit and remote MCP app."
+version = "0.2.1"
+description = "An OpenCode-focused prompt toolkit and local MCP server."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "AI Turbocharger contributors" }]
-keywords = ["chatgpt", "openai", "mcp", "prompt-engineering", "prompt-compression"]
+keywords = ["opencode", "mcp", "python", "ai-tools", "prompt-engineering", "prompt-compression"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
