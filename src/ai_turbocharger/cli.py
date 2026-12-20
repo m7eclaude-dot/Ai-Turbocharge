@@ -6,45 +6,89 @@ import json
 import sys
 
 from . import __version__
-from .core import audit_prompt, brainstorm, compress_prompt, estimate_tokens\nfrom .effort import get_effort_profile
+from .core import audit_prompt, brainstorm, compress_prompt, estimate_tokens
+from .effort import get_effort_profile
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="ai-turbocharger", description="Optimize prompts and brainstorm project ideas.")
+    parser = argparse.ArgumentParser(
+        prog="ai-turbocharger",
+        description="Local prompt and planning utilities for MCP-compatible AI clients.",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+
     compress = sub.add_parser("compress", help="Compress a prompt.")
     compress.add_argument("prompt", help="Prompt text to optimize.")
-    compress.add_argument("--mode", choices=("off", "ponytail", "caveman", "automatic"), default="automatic")
+    compress.add_argument(
+        "--mode",
+        choices=("off", "ponytail", "caveman", "automatic"),
+        default="automatic",
+    )
     compress.add_argument("--json", action="store_true", help="Print structured JSON.")
+
     estimate = sub.add_parser("estimate", help="Estimate prompt token count.")
     estimate.add_argument("prompt")
+
     idea = sub.add_parser("brainstorm", help="Create a starter brief from an idea.")
     idea.add_argument("idea")
     idea.add_argument("--json", action="store_true")
-    audit = sub.add_parser("audit", help="Check a prompt for missing ingredients.")\n    audit.add_argument("prompt")\n    effort = sub.add_parser("effort", help="Show a portable reasoning-effort profile.")\n    effort.add_argument("level", choices=("quick", "balanced", "deep", "maximum"), default="balanced", nargs="?")\n    sub.add_parser("init", help="Print MCP setup instructions.")
+
+    audit = sub.add_parser("audit", help="Check a prompt for missing ingredients.")
+    audit.add_argument("prompt")
+
+    effort = sub.add_parser("effort", help="Show portable effort guidance.")
+    effort.add_argument(
+        "level",
+        choices=("quick", "balanced", "deep", "maximum"),
+        default="balanced",
+        nargs="?",
+    )
+
+    sub.add_parser("init", help="Print MCP setup instructions.")
     return parser
 
 
 def main() -> None:
     args = build_parser().parse_args()
+
     if args.command == "compress":
         result = compress_prompt(args.prompt, args.mode)
         if args.json:
             print(json.dumps(result.__dict__, indent=2, ensure_ascii=False))
         else:
             print(result.compressed)
-            print(f"\nEstimated tokens: {result.original_tokens_estimate} -> {result.compressed_tokens_estimate} ({result.estimated_savings_percent}% saved)", file=sys.stderr)
+            print(
+                f"Estimated tokens: {result.original_tokens_estimate} -> "
+                f"{result.compressed_tokens_estimate} "
+                f"({result.estimated_savings_percent}% estimated reduction)",
+                file=sys.stderr,
+            )
     elif args.command == "estimate":
-        print(f"Estimated tokens: {estimate_tokens(args.prompt)}")
+        print(json.dumps({
+            "characters": len(args.prompt),
+            "words": len(args.prompt.split()),
+            "estimated_tokens": estimate_tokens(args.prompt),
+        }, indent=2))
     elif args.command == "brainstorm":
         result = brainstorm(args.idea)
-        print(json.dumps(result, indent=2, ensure_ascii=False) if args.json else
-              "\n".join([f"Idea: {result['idea']}", "", "Questions:", *[f"- {q}" for q in result["questions"]]]))
-    elif args.command == "audit":\n        print(json.dumps(audit_prompt(args.prompt), indent=2))\n    elif args.command == "effort":\n        print(json.dumps(get_effort_profile(args.level), indent=2))\n    elif args.command == "init":
+        if args.json:
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        else:
+            print(f"Idea: {result['idea']}")
+            print("\nQuestions:")
+            for question in result["questions"]:
+                print(f"- {question}")
+    elif args.command == "audit":
+        print(json.dumps(audit_prompt(args.prompt), indent=2, ensure_ascii=False))
+    elif args.command == "effort":
+        print(json.dumps(get_effort_profile(args.level), indent=2, ensure_ascii=False))
+    elif args.command == "init":
         print("MCP server command: ai-turbocharger-mcp")
-        print('Add to your MCP client config: {"mcpServers":{"ai-turbocharger":{"command":"ai-turbocharger-mcp","args":[]}}}')
-        print("Some clients require an absolute executable path. Run: where ai-turbocharger-mcp (Windows) or which ai-turbocharger-mcp (macOS/Linux).")
+        print("\nCodex:")
+        print("  codex mcp add ai-turbocharger -- ai-turbocharger-mcp")
+        print("\nClaude Code:")
+        print("  claude mcp add --transport stdio --scope user ai-turbocharger -- ai-turbocharger-mcp")
 
 
 if __name__ == "__main__":
