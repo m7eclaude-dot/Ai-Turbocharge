@@ -42,3 +42,19 @@ def test_brainstorm_returns_questions():
 
 def test_compare_has_three_modes():
     assert set(compare_modes("Build a small app")) == {"off", "ponytail", "caveman"}
+
+
+def test_audit_prompt_reports_missing_sections():
+    from ai_turbocharger.core import audit_prompt
+
+    result = audit_prompt("Build a web app for students. Must use Python. Return JSON. Done when tests pass.")
+    assert result["score"] > 0
+    assert "suggestions" in result
+    assert result["checks"]["clear_goal"] is True
+
+
+def test_audit_rejects_empty_prompt():
+    from ai_turbocharger.core import audit_prompt
+
+    with pytest.raises(ValueError):
+        audit_prompt(" ")
