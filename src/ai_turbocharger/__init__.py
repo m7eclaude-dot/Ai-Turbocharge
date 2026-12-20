@@ -1,3 +1,3 @@
-"""AI Turbocharger: prompt tools for ChatGPT."""
+"""AI Turbocharger: prompt tools for OpenCode."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
