@@ -1,9 +1,12 @@
-"""OpenCode-compatible stdio MCP server."""
+"""Stdio MCP server that OpenCode starts as a local process."""
 from __future__ import annotations
 
-import os
+from dataclasses import asdict
 
-from mcp.server.fastmcp import FastMCP
+try:  # mcp 2.x renamed FastMCP to MCPServer
+    from mcp.server.mcpserver import MCPServer as _Server
+except ImportError:  # mcp 1.x
+    from mcp.server.fastmcp import FastMCP as _Server
 
 from .core import (
     audit_prompt,
@@ -14,44 +17,36 @@ from .core import (
 )
 from .effort import get_effort_profile
 
-mcp = FastMCP(
+mcp = _Server(
     "AI Turbocharger",
-    host=os.getenv("HOST", "0.0.0.0"),
-    port=int(os.getenv("PORT", "8000")),
     instructions=(
-        "AI Turbocharger provides prompt and planning utilities for OpenCode. "
-        "Use compression conservatively and preserve explicit requirements. "
-        "Prompt audits and token counts are heuristic estimates. "
-        "Effort profiles are guidance only and cannot change model-native settings. "
-        "Ask the user to review compressed output before relying on it."
+        "Prompt utilities that run locally. Compression is keyword and regex based, so "
+        "keep every explicit requirement and show the user the compressed text before "
+        "relying on it. Audits and token counts are estimates. Effort profiles are "
+        "guidance for you to follow; they do not change any model setting."
     ),
 )
 
 
 @mcp.tool()
 def compress_prompt_tool(prompt: str, mode: str = "automatic") -> dict[str, object]:
-    """Compress a prompt. Modes: off, ponytail, caveman, automatic."""
+    """Compress a prompt. Modes: off, ponytail, caveman, automatic (same as ponytail)."""
     result = compress_prompt(prompt, mode)  # type: ignore[arg-type]
     return {
-        "original": result.original,
-        "compressed": result.compressed,
-        "mode": result.mode,
-        "original_tokens_estimate": result.original_tokens_estimate,
-        "compressed_tokens_estimate": result.compressed_tokens_estimate,
-        "estimated_savings_percent": result.estimated_savings_percent,
+        **asdict(result),
         "note": "Token counts are rough estimates. Review the result for lost nuance.",
     }
 
 
 @mcp.tool()
 def brainstorm_project(idea: str) -> dict[str, object]:
-    """Develop a rough project idea into a starter brief and clarifying questions."""
+    """List what a rough project idea has not decided yet, as questions."""
     return brainstorm(idea)
 
 
 @mcp.tool()
 def estimate_prompt_tokens(prompt: str) -> dict[str, int]:
-    """Estimate prompt size; this is not an exact model tokenizer."""
+    """Estimate prompt size (characters / 4). Not an exact model tokenizer."""
     return {
         "characters": len(prompt),
         "words": len(prompt.split()),
@@ -61,24 +56,24 @@ def estimate_prompt_tokens(prompt: str) -> dict[str, int]:
 
 @mcp.tool()
 def compare_compression_modes(prompt: str) -> dict[str, object]:
-    """Compare unchanged, conservative, and aggressive compression outputs."""
+    """Show the prompt unchanged, with ponytail, and with caveman compression."""
     return compare_modes(prompt)
 
 
 @mcp.tool()
 def audit_prompt_quality(prompt: str) -> dict[str, object]:
-    """Check a prompt for common missing ingredients using a heuristic checklist."""
+    """Check a prompt for a goal, audience, context, constraints, format and success criteria."""
     return audit_prompt(prompt)
 
 
 @mcp.tool()
 def get_effort_guidance(level: str = "balanced") -> dict[str, str]:
-    """Return portable effort guidance; does not change model-native settings."""
+    """Return guidance text for quick, balanced, deep or maximum effort."""
     return get_effort_profile(level)  # type: ignore[arg-type]
 
 
 def main() -> None:
-    """Run the stdio MCP server launched by OpenCode."""
+    """Run the server over stdio."""
     mcp.run(transport="stdio")
 
 

@@ -4,40 +4,40 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import asdict
 
 from . import __version__
-from .core import audit_prompt, brainstorm, compress_prompt, estimate_tokens
+from .core import MODES, audit_prompt, brainstorm, compress_prompt, estimate_tokens
 from .effort import get_effort_profile
+
+REPO = "https://github.com/m7eclaude-dot/Ai-Turbocharge"
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ai-turbocharger",
-        description="Prompt and planning utilities for OpenCode workflows.",
+        description="Prompt compression, auditing and planning helpers for OpenCode.",
+        epilog="Pass - as the text argument to read it from stdin.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     compress = sub.add_parser("compress", help="Compress a prompt.")
-    compress.add_argument("prompt", help="Prompt text to optimize.")
-    compress.add_argument(
-        "--mode",
-        choices=("off", "ponytail", "caveman", "automatic"),
-        default="automatic",
-    )
-    compress.add_argument("--json", action="store_true", help="Print structured JSON.")
+    compress.add_argument("prompt", help="Prompt text, or - for stdin.")
+    compress.add_argument("--mode", choices=MODES, default="automatic")
+    compress.add_argument("--json", action="store_true", help="Print the full result as JSON.")
 
     estimate = sub.add_parser("estimate", help="Estimate prompt token count.")
-    estimate.add_argument("prompt")
+    estimate.add_argument("prompt", help="Prompt text, or - for stdin.")
 
-    idea = sub.add_parser("brainstorm", help="Create a starter brief from an idea.")
-    idea.add_argument("idea")
+    idea = sub.add_parser("brainstorm", help="List the open questions in a project idea.")
+    idea.add_argument("idea", help="Idea text, or - for stdin.")
     idea.add_argument("--json", action="store_true")
 
     audit = sub.add_parser("audit", help="Check a prompt for missing ingredients.")
-    audit.add_argument("prompt")
+    audit.add_argument("prompt", help="Prompt text, or - for stdin.")
 
-    effort = sub.add_parser("effort", help="Show portable effort guidance.")
+    effort = sub.add_parser("effort", help="Show effort guidance text.")
     effort.add_argument(
         "level",
         choices=("quick", "balanced", "deep", "maximum"),
@@ -45,17 +45,19 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
     )
 
-    sub.add_parser("init", help="Print OpenCode MCP setup instructions.")
+    sub.add_parser("init", help="Print OpenCode MCP setup commands.")
     return parser
 
 
-def main() -> None:
-    args = build_parser().parse_args()
+def _text(value: str) -> str:
+    return sys.stdin.read() if value == "-" else value
 
+
+def _run(args: argparse.Namespace) -> None:
     if args.command == "compress":
-        result = compress_prompt(args.prompt, args.mode)
+        result = compress_prompt(_text(args.prompt), args.mode)
         if args.json:
-            print(json.dumps(result.__dict__, indent=2, ensure_ascii=False))
+            print(json.dumps(asdict(result), indent=2, ensure_ascii=False))
         else:
             print(result.compressed)
             print(
@@ -65,31 +67,41 @@ def main() -> None:
                 file=sys.stderr,
             )
     elif args.command == "estimate":
+        text = _text(args.prompt)
         print(json.dumps({
-            "characters": len(args.prompt),
-            "words": len(args.prompt.split()),
-            "estimated_tokens": estimate_tokens(args.prompt),
+            "characters": len(text),
+            "words": len(text.split()),
+            "estimated_tokens": estimate_tokens(text),
         }, indent=2))
     elif args.command == "brainstorm":
-        result = brainstorm(args.idea)
+        result = brainstorm(_text(args.idea))
         if args.json:
             print(json.dumps(result, indent=2, ensure_ascii=False))
         else:
             print(f"Idea: {result['idea']}")
             print("\nQuestions:")
-            for question in result["questions"]:
+            for question in result["questions"]:  # type: ignore[attr-defined]
                 print(f"- {question}")
     elif args.command == "audit":
-        print(json.dumps(audit_prompt(args.prompt), indent=2, ensure_ascii=False))
+        print(json.dumps(audit_prompt(_text(args.prompt)), indent=2, ensure_ascii=False))
     elif args.command == "effort":
         print(json.dumps(get_effort_profile(args.level), indent=2, ensure_ascii=False))
     elif args.command == "init":
-        print("AI Turbocharger is a local MCP server for OpenCode.")
-        print("Install: python -m pip install \"git+https://github.com/m7eclaude-dot/Ai-Turbocharge.git\"")
+        print(f'Install:  python -m pip install "git+{REPO}.git"')
         print("Register: opencode mcp add ai-turbocharger -- ai-turbocharger-mcp")
-        print("Verify: opencode mcp list")
-        print("Setup guide: https://github.com/m7eclaude-dot/Ai-Turbocharge/blob/main/docs/CLIENT_SETUP.md")
+        print("Verify:   opencode mcp list")
+        print(f"Guide:    {REPO}/blob/main/docs/CLIENT_SETUP.md")
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        _run(args)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
