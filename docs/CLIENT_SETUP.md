@@ -9,13 +9,19 @@ AI Turbocharger runs as a local MCP server over stdio. OpenCode starts the proce
 
 ## 1. Install AI Turbocharger
 
-Run:
+With [pipx](https://pipx.pypa.io/), which keeps the command on your PATH regardless of which project you are in:
+
+```bash
+pipx install "git+https://github.com/m7eclaude-dot/Ai-Turbocharge.git"
+```
+
+Or with pip:
 
 ```bash
 python -m pip install "git+https://github.com/m7eclaude-dot/Ai-Turbocharge.git"
 ```
 
-Make sure the Python environment that receives the package also makes the `ai-turbocharger-mcp` command available to OpenCode.
+OpenCode starts `ai-turbocharger-mcp` itself, so that command has to be on the PATH OpenCode sees. Check with `which ai-turbocharger-mcp` (`where` on Windows).
 
 ## 2. Register the MCP server
 

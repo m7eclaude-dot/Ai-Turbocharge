@@ -1,14 +1,12 @@
-# Contributing to AI Turbocharger
-
-Thanks for helping make AI workflows more useful and portable.
+# Contributing
 
 ## Before opening a pull request
 
-1. Open an issue for a substantial feature so we can agree on the behavior.
-2. Keep the core provider-neutral: no vendor-specific API calls in the core package.
-3. Keep the default workflow local-first and avoid collecting prompt contents.
-4. Add tests for new behavior and edge cases.
-5. Update the README when changing commands, tools, or configuration.
+1. For anything bigger than a bug fix, open an issue first so we can agree on the behavior.
+2. Keep the core provider-neutral: no vendor API calls in the core package.
+3. Keep it local. Nothing in the package should send prompt text anywhere.
+4. Add tests for new behavior and for the edge case that prompted the change.
+5. Update the README when a command, tool or config option changes.
 
 ## Local setup
 
@@ -16,16 +14,19 @@ Thanks for helping make AI workflows more useful and portable.
 git clone https://github.com/m7eclaude-dot/Ai-Turbocharge.git
 cd Ai-Turbocharge
 python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
 python -m pip install -e ".[dev]"
+ruff check .
 pytest
 ```
+
+The compression code in `src/ai_turbocharger/core.py` is regex based. If you change a rule,
+add a test with the exact input and output, including a case where the rule must *not* fire.
 
 ## Pull request checklist
 
 - [ ] Tests added or updated
-- [ ] Existing tests pass
-- [ ] Documentation updated
-- [ ] No secrets, credentials, or personal prompt data added
-- [ ] Changes remain compatible with Python 3.10+
+- [ ] `ruff check .` and `pytest` pass
+- [ ] Docs updated
+- [ ] No secrets or personal prompts in the diff
+- [ ] Still works on Python 3.10+
