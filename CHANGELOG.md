@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- A 45-second demo video (`assets/demo.mp4`) and its Remotion source in `video/`.
+
 ### Fixed
 - Compression no longer strips indentation or collapses spacing inside fenced code blocks or
   inline code. Both are now skipped entirely.

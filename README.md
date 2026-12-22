@@ -9,7 +9,7 @@ questions, and hand the agent an effort level to follow.
 It is plain Python. No model is called, no network is used and no API key is needed. OpenCode
 starts the server as a subprocess and talks to it over stdio.
 
-[![28-second terminal demo](assets/demo-poster.png)](assets/demo.mp4)
+[![45-second product demo](assets/demo-poster.png)](assets/demo.mp4)
 
 ## Example
 

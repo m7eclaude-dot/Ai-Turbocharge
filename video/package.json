@@ -1,0 +1,28 @@
+{
+  "name": "ai-turbocharge-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "45s 1080p60 Remotion demo for Ai-Turbocharge",
+  "scripts": {
+    "capture": "node scripts/capture-output.mjs",
+    "audio": "node scripts/generate-audio.mjs",
+    "dev": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts AiTurbochargeDemo out/raw.mp4",
+    "render:final": "node scripts/render-final.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/space-grotesk": "^5.1.0",
+    "@remotion/cli": "4.0.551",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "typescript": "^5.6.3"
+  }
+}

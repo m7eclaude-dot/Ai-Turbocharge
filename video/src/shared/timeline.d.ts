@@ -1,0 +1,24 @@
+export type Tone = 'dim' | 'green' | 'text';
+export type Step = {
+  prompt: string;
+  cmd: string;
+  run: number;
+  progress?: boolean;
+  out: {text: string; tone: Tone}[];
+  start: number;
+  keys: number[];
+  enter: number;
+  done: number;
+};
+export declare const FPS: number;
+export declare const TOTAL_FRAMES: number;
+export declare const WIDTH: number;
+export declare const HEIGHT: number;
+export declare const SCENE: {hook: number; reveal: number; mac: number; windows: number; finale: number};
+export declare const HITS: number[];
+export declare const MAC: Step[];
+export declare const WIN: Step[];
+export declare function mulberry32(seed: number): () => number;
+export declare const TITLE: string;
+export declare const TITLE_KEYS: number[];
+export declare const TOOLS: {name: string; what: string; at: number}[];
